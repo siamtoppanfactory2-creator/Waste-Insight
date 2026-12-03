@@ -10,6 +10,7 @@ import { useSalesData }   from './hooks/useSalesData'
 import type { SalesMap }  from './hooks/useSalesData'
 import { useProductionJobs } from './hooks/useProductionJobs'
 import { useTheme } from './hooks/useTheme'
+import { useSharedPeriod } from './hooks/useSharedPeriod'
 
 // ── Error Boundary ─────────────────────────────────────────────
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -50,6 +51,8 @@ export function App() {
   const salesMap = useSalesData()
   const prodJobs = useProductionJobs()
   const { theme, toggleTheme } = useTheme()
+  // ปี/เดือนที่เลือก ใช้ร่วมกันทุกแท็บ — เปิดมาเป็นเดือนล่าสุดของข้อมูล Replan
+  const period   = useSharedPeriod()
 
   return (
     <ErrorBoundary>
@@ -98,9 +101,9 @@ export function App() {
 
         <main className="max-w-screen-2xl mx-auto px-6 py-5">
           <ErrorBoundary>
-            {tab==='Replan'   && <ReplanPage   actioned={actioned} salesMap={salesMap} prodJobs={prodJobs}/>}
-            {tab==='Addpaper' && <AddpaperPage actioned={actioned} salesMap={salesMap} prodJobs={prodJobs}/>}
-            {tab==='Combined' && <CombinedPage salesMap={salesMap} prodJobs={prodJobs}/>}
+            {tab==='Replan'   && <ReplanPage   actioned={actioned} salesMap={salesMap} prodJobs={prodJobs} period={period}/>}
+            {tab==='Addpaper' && <AddpaperPage actioned={actioned} salesMap={salesMap} prodJobs={prodJobs} period={period}/>}
+            {tab==='Combined' && <CombinedPage salesMap={salesMap} prodJobs={prodJobs} period={period}/>}
             {tab==='Insights' && <InsightsPage salesMap={salesMap} prodJobs={prodJobs}/>}
           </ErrorBoundary>
         </main>

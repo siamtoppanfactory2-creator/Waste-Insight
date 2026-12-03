@@ -1,5 +1,6 @@
 import { useMemo, useState, useCallback } from 'react'
 import type { WasteRow } from '../types'
+import type { SharedPeriod } from './useSharedPeriod'
 
 export const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun',
                             'Jul','Aug','Sep','Oct','Nov','Dec']
@@ -54,9 +55,17 @@ function toggle<T>(arr: T[], v: T, shift: boolean): T[] {
   return [v]
 }
 
-export function useFilters(allRows: WasteRow[]): UseFiltersResult {
-  const [years, setYears]       = useState<number[]>([])
-  const [month, setMonth]       = useState<number | null>(null)
+/**
+ * @param shared  Year/Month shared across tabs (from useSharedPeriod in App).
+ *                When given, this tab reads and writes that selection instead of keeping its own.
+ */
+export function useFilters(allRows: WasteRow[], shared?: SharedPeriod): UseFiltersResult {
+  const [ownYears, setOwnYears] = useState<number[]>([])
+  const [ownMonth, setOwnMonth] = useState<number | null>(null)
+  const years    = shared ? shared.years    : ownYears
+  const month    = shared ? shared.month    : ownMonth
+  const setYears = shared ? shared.setYears : setOwnYears
+  const setMonth = shared ? shared.setMonth : setOwnMonth
   const [depts, setDepts]       = useState<string[]>([])
   const [dateFrom, setDateFrom] = useState<string | null>(null)
   const [dateTo,   setDateTo]   = useState<string | null>(null)

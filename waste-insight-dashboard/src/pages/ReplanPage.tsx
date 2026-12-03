@@ -14,6 +14,7 @@ import type { UseActionedJobsResult } from '../hooks/useActionedJobs'
 import type { SalesMap } from '../hooks/useSalesData'
 import type { ProductionJobs } from '../hooks/useProductionJobs'
 import { achRatio } from '../utils/targetPace'
+import type { SharedPeriod } from '../hooks/useSharedPeriod'
 
 function Sk({ h='h-64' }: { h?: string }) { return <div className={`card ${h} animate-pulse bg-slate-100 dark:bg-slate-800`}/> }
 function Err({ msg }: { msg: string }) { return <div className="card p-4 text-sm text-red-600 dark:text-red-400 border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40">⚠ {msg}</div> }
@@ -38,7 +39,7 @@ function toSortable(s: string): string {
 }
 
 
-export function ReplanPage({ actioned, salesMap, prodJobs }: { actioned: UseActionedJobsResult; salesMap: SalesMap; prodJobs: ProductionJobs }) {
+export function ReplanPage({ actioned, salesMap, prodJobs, period }: { actioned: UseActionedJobsResult; salesMap: SalesMap; prodJobs: ProductionJobs; period: SharedPeriod }) {
   const monthly = useWasteData('Replan', 'MONTHLY')
   const dept    = useWasteData('Replan', 'DEPT')
   const detail  = useWasteData('Replan', 'DETAIL')
@@ -46,7 +47,7 @@ export function ReplanPage({ actioned, salesMap, prodJobs }: { actioned: UseActi
   const allRows = useMemo(() => [...monthly.rows, ...dept.rows, ...detail.rows],
     [monthly.rows, dept.rows, detail.rows])
 
-  const f = useFilters(allRows)
+  const f = useFilters(allRows, period)
 
   // ── Chart data — each chart gets data filtered by everything EXCEPT its own dimension ──
 

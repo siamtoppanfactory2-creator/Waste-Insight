@@ -8,6 +8,7 @@ import { CombinedMonthlyChart } from '../components/CombinedMonthlyChart'
 import type { SalesMap } from '../hooks/useSalesData'
 import type { ProductionJobs } from '../hooks/useProductionJobs'
 import { latestDate, achRatio } from '../utils/targetPace'
+import type { SharedPeriod } from '../hooks/useSharedPeriod'
 
 function Sk({ h='h-64' }: { h?: string }) { return <div className={`card ${h} animate-pulse bg-slate-100 dark:bg-slate-800`}/> }
 function Err({ msg }: { msg: string }) { return <div className="card p-4 text-sm text-red-600 dark:text-red-400 border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40">⚠ {msg}</div> }
@@ -27,7 +28,7 @@ function SectionLabel({ children }: { children: ReactNode }) {
   )
 }
 
-export function CombinedPage({ salesMap, prodJobs }: { salesMap: SalesMap; prodJobs: ProductionJobs }) {
+export function CombinedPage({ salesMap, prodJobs, period }: { salesMap: SalesMap; prodJobs: ProductionJobs; period: SharedPeriod }) {
   // โหลดข้อมูลทุกชนิดของทั้งสอง dataset
   const rpM = useWasteData('Replan',   'MONTHLY')
   const apM = useWasteData('Addpaper', 'MONTHLY')
@@ -42,7 +43,7 @@ export function CombinedPage({ salesMap, prodJobs }: { salesMap: SalesMap; prodJ
   const detailAll  = useMemo(() => [...rpDt.rows, ...apDt.rows], [rpDt.rows, apDt.rows])
 
   const allRows = useMemo(() => [...monthlyAll, ...deptAll, ...detailAll], [monthlyAll, deptAll, detailAll])
-  const f = useFilters(allRows)
+  const f = useFilters(allRows, period)
 
   // ── กราฟรายเดือน: กรองปี/dept แล้วส่งแยกแต่ละ dataset ──
   const chartReplan   = useMemo(() => f.filterForMonthly(rpM.rows), [f.filterForMonthly, rpM.rows])
